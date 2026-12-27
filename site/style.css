@@ -128,8 +128,9 @@ textarea[aria-invalid="true"] { border: 2px solid #b3261e; padding: 8px 11px; }
 .brush svg { display: block; flex: none; overflow: visible; color: #383532; }
 .brush .times::before { content: "刷牙"; }
 .brush .times:not(:empty)::before { margin-right: .32em; }
-.brush[aria-pressed="true"] { color: var(--orange-ink); --enamel: #ffdfbf; }
-.brush[aria-pressed="true"] svg { color: #ee6000; }
+.brush[aria-pressed="true"] { color: #bd5310; --enamel: #ffebda; }
+.brush[aria-pressed="true"] svg { color: #f68a47; }
+.brush[aria-pressed="true"] .toothbrush { opacity: .62; }
 .brush .glint { opacity: 0; }
 @media (prefers-reduced-motion: no-preference) {
   .brush[aria-pressed="true"] .glint { opacity: 1; }
