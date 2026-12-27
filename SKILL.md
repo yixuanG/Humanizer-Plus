@@ -4,7 +4,7 @@ description: >-
   Humanizer-Plus（全面清除AI味）。按作者语气审校或改写中文，适合去 AI 腔、润色职场对话、商业建议、公众号文章、汇报、公文与论文，也可在用户点名时直接起草。检查说话姿态、词语搭配、刻意缩略和缺乏依据的断言。保留事实、观点和必要的专业表达。仅讨论 AI 技术时无需启用。
 license: MIT
 metadata:
-  version: "1.0.0"
+  version: "1.0.1"
   display_name: "全面清除AI味"
 ---
 
