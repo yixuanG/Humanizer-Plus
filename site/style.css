@@ -97,7 +97,7 @@ html:has(#rules[open]) { overflow: hidden; }
 form { padding: 18px 22px 22px; row-gap: 10px; align-items: end; border-radius: 19px 19px 0 0; border-bottom: 1px solid #d5c5b9;
   background: radial-gradient(46% 120% at 78% 56%, rgba(255, 222, 199, .75), transparent 78%), linear-gradient(180deg, #fff, #fff4ec); }
 form label { font-size: 14px; font-weight: 600; }
-textarea { display: block; width: 100%; height: 78px; margin-top: 6px; padding: 9px 12px; border: 1px solid #c9beb6; border-radius: 12px; background: rgba(255, 255, 255, .8); font-size: 16px; font-weight: 400; line-height: 1.55; resize: vertical; }
+textarea { display: block; width: 100%; height: 78px; min-height: 78px; margin-top: 6px; padding: 9px 12px; border: 1px solid #c9beb6; border-radius: 12px; background: rgba(255, 255, 255, .8); font-size: 16px; font-weight: 400; line-height: 1.55; resize: vertical; }
 textarea::placeholder { color: #99938f; font-size: 14px; opacity: 1; }
 textarea:focus-visible { background: #fff; outline-offset: -1px; }
 textarea[aria-invalid="true"] { border: 2px solid #b3261e; padding: 8px 11px; }
