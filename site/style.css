@@ -87,7 +87,7 @@ html:has(#rules[open]) { overflow: hidden; }
 .rule-body li + li { margin-top: 4px; }
 .rule-body li::marker { color: var(--orange); }
 .rule-body p + p { margin-top: 9px; }
-.rule-body .stamp { width: 52px; margin: 0 3px; vertical-align: middle; }
+.rule-body .stamp { width: 46px; margin: -1px 3px; vertical-align: middle; }
 #show-in { display: inline; text-align: left; color: var(--orange-ink); text-decoration: underline; text-underline-offset: .22em; text-decoration-thickness: 1px; }
 #rules-close { flex: none; align-self: center; margin: 17px 0 24px; min-width: 156px; padding: 10px 24px; font-weight: 700; font-size: 19px; line-height: 1.4; color: white; background: var(--action); border-radius: 99px; box-shadow: 0 5px 16px #f86a142e; }
 
@@ -118,7 +118,7 @@ textarea[aria-invalid="true"] { border: 2px solid #b3261e; padding: 8px 11px; }
 .reason { color: var(--soft); font-size: 15px; line-height: 1.62; }
 /* 每行的按钮和印章共用操作栏，印章始终给文字留出空间。 */
 #list .stamp, .vote { grid-area: 1 / 4; }
-#list .stamp { width: 50px; justify-self: end; margin-block: -8px; }
+#list .stamp { width: 44px; justify-self: end; margin-block: -9px; }
 .vote { justify-self: start; margin-block: -9px; }
 .brush {
   display: inline-flex; align-items: center; justify-content: center; gap: 5px;
@@ -174,7 +174,7 @@ footer a { color: inherit; margin-left: .35em; text-underline-offset: 3px; }
 
 @media (min-width: 681px) and (max-width: 900px) {
   .brush .times:not(:empty)::before { content: none; }
-  #list .stamp { width: 46px; }
+  #list .stamp { width: 42px; }
   .brush { gap: 3px; padding-inline: 0; min-width: 48px; }
 }
 @media (min-width: 681px) {
