@@ -84,6 +84,12 @@ def fetch_site_entries() -> list[dict]:
             return items
 
 
+def fetch_site_stats() -> dict:
+    """多少人写了多少条，技能自带的例子不算。"""
+    return request("POST", f"{CONFIG['api']['url']}/rest/v1/rpc/site_stats", {},
+                   {"apikey": CONFIG["api"]["key"], "Content-Type": "application/json"})[0]
+
+
 def github(method: str, path: str, data: dict | None = None):
     return request(method, f"https://api.github.com/repos/{REPO}{path}", data, {
         "Authorization": f"Bearer {os.environ['GH_TOKEN']}", "Accept": "application/vnd.github+json"})

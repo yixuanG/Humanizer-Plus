@@ -1,5 +1,5 @@
--- 共创网站的全部后台：两张表，两个函数。在 Supabase 的 SQL Editor 里整段运行，可以重复运行。
--- 网页拿到的是公开密钥，只能读列表、调用这两个函数，不能直接改表。
+-- 共创网站的全部后台：两张表，三个函数。在 Supabase 的 SQL Editor 里整段运行，可以重复运行。
+-- 网页拿到的是公开密钥，只能读列表、调用这三个函数，不能直接改表。
 
 create table if not exists public.entries (
   id         bigint generated always as identity primary key,
@@ -30,6 +30,9 @@ insert into private.salt select gen_random_uuid()::text || gen_random_uuid()::te
   where not exists (select 1 from private.salt);
 create table if not exists private.posts (ip_hash text not null, created_at timestamptz not null default now());
 create index if not exists posts_ip on private.posts (ip_hash, created_at);
+-- 哪句是哪个浏览器写的，只用来数有多少人，不公开。
+alter table private.posts add column if not exists entry_id bigint references public.entries on delete set null;
+alter table private.posts add column if not exists visitor uuid;
 
 alter table public.entries enable row level security;
 alter table public.votes enable row level security;
@@ -68,7 +71,8 @@ begin
   return t;
 end $$;
 
-create or replace function public.submit_entry(p_original text, p_rewrite text, p_reason text)
+drop function if exists public.submit_entry(text, text, text);
+create or replace function public.submit_entry(p_original text, p_rewrite text, p_reason text, p_visitor uuid default null)
 returns public.entries
 language plpgsql security definer set search_path = '' as $$
 declare
@@ -89,9 +93,9 @@ begin
   if (select count(*) from private.posts where ip_hash = v_ip and created_at > now() - interval '1 hour') >= 10 then
     raise exception '发得太频繁了，过一会儿再试' using errcode = 'P0001';
   end if;
-  insert into private.posts (ip_hash) values (v_ip);
   insert into public.entries (original, rewrite, reason) values (v_original, v_rewrite, v_reason)
     returning * into v_row;
+  insert into private.posts (ip_hash, entry_id, visitor) values (v_ip, v_row.id, p_visitor);
   return v_row;
 exception when unique_violation then
   raise exception '这句已经有人写过了' using errcode = 'P0001';
@@ -130,5 +134,13 @@ begin
     where e.id = p_entry returning e.up, e.down;
 end $$;
 
-revoke all on function public.submit_entry(text, text, text), public.vote_entry(bigint, uuid, int) from public;
-grant execute on function public.submit_entry(text, text, text), public.vote_entry(bigint, uuid, int) to anon;
+-- 多少人写了多少条。技能自带的例子不算；同一个浏览器写几条都算一个人。
+create or replace function public.site_stats() returns table (people int, sentences int)
+language sql stable security definer set search_path = '' as $$
+  select count(distinct coalesce(p.visitor::text, p.ip_hash, '建站时'))::int, count(*)::int
+  from public.entries e left join private.posts p on p.entry_id = e.id
+  where not e.builtin and not e.hidden
+$$;
+
+revoke all on function public.submit_entry(text, text, text, uuid), public.vote_entry(bigint, uuid, int), public.site_stats() from public;
+grant execute on function public.submit_entry(text, text, text, uuid), public.vote_entry(bigint, uuid, int), public.site_stats() to anon;

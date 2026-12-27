@@ -70,7 +70,6 @@ function render() {
   const shown = entries.filter((e) => score(e) > -5 || mine.has(e.id))
     .sort((a, b) => mine.has(b.id) - mine.has(a.id) || order(a, b));
   $("list").replaceChildren(...(shown.length ? shown.map(row) : [el("li", { class: "empty" }, "还没有人写，来写第一句。")]));
-  $("count").textContent = `${shown.length} 句`;
 }
 
 function say(text, bad = false) {
@@ -137,12 +136,13 @@ form.addEventListener("submit", async (event) => {
   $("send").disabled = true;
   say("正在发布…");
   try {
-    const [entry] = await api("rpc/submit_entry", { p_original: text.original, p_rewrite: text.rewrite, p_reason: text.reason });
+    const [entry] = await api("rpc/submit_entry", { p_original: text.original, p_rewrite: text.rewrite, p_reason: text.reason, p_visitor: visitor });
     entries.push(entry);
     mine.add(entry.id);
     form.reset();
     render();
     say("已发布");
+    refreshStats();
   } catch (error) {
     say(error.message, true);
   }
@@ -198,25 +198,34 @@ for (const button of document.querySelectorAll(".copy")) {
   });
 }
 
-/* ---------- 收录规则：鼠标悬停、键盘聚焦、手指点都能打开 ---------- */
+/* ---------- 规则弹窗 ---------- */
 
-const tip = $("tip"), tipButton = tip.querySelector("button");
-const showTip = (open) => tip.classList.toggle("open", open);
-tip.addEventListener("pointerenter", (event) => { if (event.pointerType === "mouse") showTip(true); });
-tip.addEventListener("pointerleave", (event) => { if (event.pointerType === "mouse") showTip(false); });
-tipButton.addEventListener("focus", () => { if (tipButton.matches(":focus-visible")) showTip(true); });
-tipButton.addEventListener("blur", () => showTip(false));
-tipButton.addEventListener("click", (event) => showTip(event.pointerType === "mouse" || !tip.classList.contains("open")));
-document.addEventListener("pointerdown", (event) => { if (!tip.contains(event.target)) showTip(false); });
-document.addEventListener("keydown", (event) => { if (event.key === "Escape") showTip(false); });
+const rules = $("rules");
+$("rules-open").addEventListener("click", () => rules.showModal());
+rules.addEventListener("click", (event) => { if (event.target === rules) rules.close(); }); // 点蒙版也关
+$("rules-close").addEventListener("click", () => {
+  rules.close();
+  form.elements.original.focus({ preventScroll: true });
+  form.scrollIntoView({ block: "center", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+});
+
+/* ---------- 多少人写了多少条：技能自带的例子不算 ---------- */
+
+function showStats(stats) {
+  if (!stats) return;
+  $("people").textContent = stats.people;
+  $("sentences").textContent = stats.sentences;
+  $("tally").hidden = false;
+}
+const refreshStats = () => api("rpc/site_stats", {}).then(([stats]) => showStats(stats)).catch(() => {});
 
 /* ---------- 启动 ---------- */
 
 site = await (await fetch("data/site.json", { cache: "no-cache" })).json();
-const { min_net, ratio, min_hours } = site.rule;
-$("rule").append(
-  el("p", {}, `发布满 ${min_hours} 小时，赞比踩至少多 ${min_net} 个，也不少于踩的 ${ratio} 倍，维护者觉得合适就会收录进技能。`),
-  el("p", {}, "发布的内容所有人都能看到，并按 MIT 许可证公开。请不要写隐私信息。"));
+for (const [name, value] of Object.entries(site.rule)) {
+  for (const node of document.querySelectorAll(`[data-rule="${name}"]`)) node.textContent = value;
+}
+showStats(site.stats);
 // 先放上次保存的列表，不让人对着空白等；拿到最新的再换。
 entries = site.snapshot;
 render();
@@ -225,6 +234,7 @@ try {
   entries = latest.map((e) => (sending.has(e.id) && entries.find((old) => old.id === e.id)) || e);
   $("send").disabled = false;
   render();
+  refreshStats();
 } catch {
   say("暂时连不上服务器，现在还不能发布、点赞或点踩。", true);
 }

@@ -12,7 +12,7 @@ import re
 import shutil
 import sys
 
-from common import CONFIG, ROOT, dump_entry, entry_path, fetch_site_entries, load_entries, now
+from common import CONFIG, ROOT, dump_entry, entry_path, fetch_site_entries, fetch_site_stats, load_entries, now
 
 HEADER = """\
 # 网友新近收录的说法
@@ -73,7 +73,8 @@ def build_site() -> None:
     (out / "data/site.json").write_text(json.dumps({
         "api": CONFIG["api"], "rule": CONFIG["rule"],
         "accepted": [e["id"] for e in load_entries()],
-        "snapshot": fetch_site_entries(),  # 连不上后台时网页先显示这份
+        "snapshot": fetch_site_entries(),  # 连不上后台时网页先显示这两份
+        "stats": fetch_site_stats(),
     }, ensure_ascii=False), "utf-8")
 
 
