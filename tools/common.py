@@ -85,7 +85,7 @@ def fetch_site_entries() -> list[dict]:
 
 
 def fetch_site_stats() -> dict:
-    """多少人写了多少条，技能自带的例子不算。"""
+    """多少人写过，列表里一共多少条。"""
     return request("POST", f"{CONFIG['api']['url']}/rest/v1/rpc/site_stats", {},
                    {"apikey": CONFIG["api"]["key"], "Content-Type": "application/json"})[0]
 

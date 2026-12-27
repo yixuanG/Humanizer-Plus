@@ -29,7 +29,27 @@ main { position: relative; padding: 34px var(--side) 64px; }
 /* ---------- 名字和安装 ---------- */
 header { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 16px 42px; }
 h1 img, .slogan img { display: block; height: auto; max-width: 100%; }
-.slogan { margin: 35px auto 24px; width: min(480px, 94%); }
+
+/* 口号 */
+.slogan { position: relative; isolation: isolate; display: grid; place-items: center; height: 148px; }
+.slogan::before { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background: linear-gradient(#50463e18 1px, transparent 1px) center / 28px 28px,
+              linear-gradient(90deg, #50463e18 1px, transparent 1px) center / 28px 28px;
+  mask-image: radial-gradient(ellipse 53% 54% at center, #000 25%, #0009 65%, transparent); }
+.slogan img { width: min(60%, 632px); }
+.slogan::after { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; background: url('quote.svg') no-repeat 11% 42% / min(7.7%, 86px), url('pen.svg') no-repeat 88% 55% / min(6.2%, 69px); }
+@media (max-width: 900px) {
+  .slogan { height: 118px; }
+  .slogan img { width: 68%; }
+  .slogan::after { background-position: 4% 42%, 96% 55%; background-size: 10%, 8%; }
+}
+@media (max-width: 680px) {
+  .slogan { height: 92px; }
+  .slogan img { width: min(96%, 495px); }
+  .slogan::after { display: none; }
+  .slogan::before { background-size: 18px 18px; opacity: .8; }
+}
+
 .tabs { display: inline-flex; gap: 2px; padding: 3px; border-radius: 99px; background: #e6e3e1; font-size: 14px; line-height: 1.6; color: #55504c; }
 .tabs button { padding: 3px 14px; border-radius: 99px; }
 .tabs :is([aria-selected="true"], [aria-pressed="true"]) { background: #fff; color: var(--ink); font-weight: 600; box-shadow: 0 1px 3px rgba(44, 35, 29, .16); }
@@ -66,7 +86,7 @@ html:has(#rules[open]) { overflow: hidden; }
 /* ---------- 一张表：第一行是填写框，带一点桃色的光 ---------- */
 .sheet { border-radius: 20px; border: 1px solid var(--rim); background: #fff; box-shadow: var(--lift); }
 .cols { display: grid; grid-template-columns: var(--cols); column-gap: 22px; }
-form { padding: 18px 22px 22px; row-gap: 10px; align-items: end; border-radius: 19px 19px 0 0; border-bottom: 1px solid var(--rim);
+form { padding: 18px 22px 22px; row-gap: 10px; align-items: end; border-radius: 19px 19px 0 0; border-bottom: 1px solid #d5c5b9;
   background: radial-gradient(46% 120% at 78% 56%, rgba(255, 222, 199, .75), transparent 78%), linear-gradient(180deg, #fff, #fff4ec); }
 form label { font-size: 14px; font-weight: 600; }
 textarea { display: block; width: 100%; height: 78px; margin-top: 6px; padding: 9px 12px; border: 1px solid #c9beb6; border-radius: 12px; background: rgba(255, 255, 255, .8); font-size: 16px; font-weight: 400; line-height: 1.55; resize: vertical; }
@@ -83,7 +103,8 @@ textarea[aria-invalid="true"] { border: 2px solid #b3261e; padding: 8px 11px; }
 #list li { padding: 15px 22px; overflow-wrap: anywhere; text-wrap: pretty; }
 #list li + li { border-top: 1px solid var(--line); }
 #list .cols { align-items: start; content-visibility: auto; contain-intrinsic-size: auto 80px; }
-#list li.fresh { background: #fff3ea; }
+#list li.fresh { position: relative; }
+#list li.fresh::before { content: ""; position: absolute; left: 0; top: 16px; height: 24px; width: 4px; background: var(--orange); border-radius: 0 4px 4px 0; }
 #list .empty { color: var(--soft); }
 .rewrite { font-weight: 600; }
 .reason { color: var(--soft); font-size: 15px; line-height: 1.7; }
@@ -111,7 +132,6 @@ textarea[aria-invalid="true"] { border: 2px solid #b3261e; padding: 8px 11px; }
   main { padding-top: 18px; padding-bottom: 40px; }
   header { grid-template-columns: minmax(0, 1fr); }
   h1 img { width: 184px; margin: auto; }
-  .slogan { margin-block: 28px 20px; }
   .bar { margin-bottom: 10px; }
   .cols { column-gap: 14px; }
   form { padding: 14px 16px 16px; }
@@ -126,7 +146,6 @@ textarea[aria-invalid="true"] { border: 2px solid #b3261e; padding: 8px 11px; }
   .install .tabs button { padding: 6px 9px; }
   .install .copy { grid-area: 1 / 2; min-width: 64px; padding: 6px 12px; }
   h1 img { width: 168px; }
-  .slogan { margin-block: 25px 18px; width: min(430px, 97%); }
   #tally { flex: 0 0 100%; text-align: center; font-size: 14px; }
   .bar { gap: 13px 8px; }
   #rules { --inset: 21px; border-radius: 20px; }

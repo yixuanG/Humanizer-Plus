@@ -7,7 +7,7 @@ for (let i=0;i<2;i++) { await db.exec(readFileSync(new URL("schema.sql",R),"utf8
 let fail=0; const ok=(n,c,x="")=>{ if(!c) fail++; console.log(c?"ok  ":"FAIL",n,x); };
 const as=async(ip,sql,args=[])=>{ await db.exec("reset role"); await db.query("select set_config('request.headers',$1,false)",[JSON.stringify({"cf-connecting-ip":ip})]); await db.exec("set role anon"); try { return (await db.query(sql,args)).rows; } catch(e){ return e.message; } finally { await db.exec("reset role"); } };
 const submit=(ip,...a)=>as(ip,"select * from public.submit_entry($1,$2,$3)",a), vote=(ip,e,v,n)=>as(ip,"select * from public.vote_entry($1,$2,$3)",[e,v,n]);
-const list=await as("1","select * from public.entries order by id"); ok("重复建表和初始句子不翻倍",list.length===15,list.length); const first=(await as("1","select * from public.site_stats()"))[0]; ok("自带的例子不算人数条数",first.people===1&&first.sentences===1,JSON.stringify(first));
+const list=await as("1","select * from public.entries order by id"); ok("重复建表和初始句子不翻倍",list.length===15,list.length); const first=(await as("1","select * from public.site_stats()"))[0]; ok("自带的例子不算人数，条数是总数",first.people===1&&first.sentences===15,JSON.stringify(first));
 for (const [n,q] of Object.entries({"不能直接插入":"insert into public.entries(original) values('绕过去的一句')","不能改票数":"update public.entries set up=99","不能读投票表":"select * from public.votes","不能读盐":"select * from private.salt","不能删":"delete from public.entries","不能调内部函数":"select private.caller()"})) { const r=await as("1",q); ok(n,typeof r==="string"&&/permission denied/.test(r),r); }
 const r=await submit("2","  这不是更新，\n而是一场革命 ","这次更新改了三处",""); ok("投稿并整理空白",r[0]?.original==="这不是更新， 而是一场革命",JSON.stringify(r));
 ok("重复被拦",/已经有人/.test(await submit("2","这不是更新， 而是一场革命","x改法","")));

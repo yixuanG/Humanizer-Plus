@@ -134,12 +134,12 @@ begin
     where e.id = p_entry returning e.up, e.down;
 end $$;
 
--- 多少人写了多少条。技能自带的例子不算；同一个浏览器写几条都算一个人。
+-- 多少人、多少条。人数只算写过句子的，同一个浏览器写几条都算一个人；条数是列表里的总数。
 create or replace function public.site_stats() returns table (people int, sentences int)
 language sql stable security definer set search_path = '' as $$
-  select count(distinct coalesce(p.visitor::text, p.ip_hash, '建站时'))::int, count(*)::int
+  select (count(distinct coalesce(p.visitor::text, p.ip_hash, '建站时')) filter (where not e.builtin))::int, count(*)::int
   from public.entries e left join private.posts p on p.entry_id = e.id
-  where not e.builtin and not e.hidden
+  where not e.hidden
 $$;
 
 revoke all on function public.submit_entry(text, text, text, uuid), public.vote_entry(bigint, uuid, int), public.site_stats() from public;

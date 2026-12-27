@@ -209,7 +209,7 @@ $("rules-close").addEventListener("click", () => {
   form.scrollIntoView({ block: "center", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
 });
 
-/* ---------- 多少人写了多少条：技能自带的例子不算 ---------- */
+/* ---------- 多少人、多少条：条数是列表里的总数 ---------- */
 
 function showStats(stats) {
   if (!stats) return;
