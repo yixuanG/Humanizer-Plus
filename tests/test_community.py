@@ -19,7 +19,11 @@ import release  # noqa: E402
 import tally  # noqa: E402
 import validate  # noqa: E402
 
-RULE = common.CONFIG["rules"][0]
+# 测试用自己的门槛，维护者调 config.json 时不会连带弄红。
+RULE = {"version": 1, "from": "2026-12-27T00:00:00Z", "min_net": 3, "ratio": 2, "min_hours": 48,
+        "account_days": 7, "dispute_down": 3, "rewrite_min": 2}
+common.CONFIG["rules"] = [RULE]
+common.CONFIG["digest"] = {"per_pattern": 5, "max_chars": 3500}
 OLD = "2020-01-01T00:00:00Z"
 START = "2026-12-28T00:00:00Z"
 LATER = "2026-12-28T05:00:00Z"
