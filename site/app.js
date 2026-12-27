@@ -21,6 +21,7 @@ async function api(path, body) {
       method: body ? "POST" : "GET",
       headers: { apikey: site.api.key, ...(body && { "Content-Type": "application/json" }) },
       body: body && JSON.stringify(body),
+      signal: AbortSignal.timeout?.(15000),
     });
   } catch {
     throw new Error("连不上服务器，检查一下网络再试");
@@ -77,32 +78,45 @@ function say(text, bad = false) {
 
 /* ---------- 赞和踩 ---------- */
 
-const busy = new Set();
+const sending = new Set();
+const mineVote = (entry) => votes[entry.id] ?? 0;
+
+function repaint(entry) {
+  const old = document.querySelector(`[data-id="${entry.id}"]`);
+  if (!old) return;
+  const focused = old.contains(document.activeElement) && document.activeElement.className;
+  const fresh = row(entry);
+  old.replaceWith(fresh);
+  if (focused) fresh.querySelector(`.${focused}`)?.focus({ preventScroll: true });
+}
+
+/** 只改界面和本地记录：把自己对这一句的态度换成 value。 */
+function setVote(entry, value) {
+  entry.up += (value === 1) - (mineVote(entry) === 1);
+  entry.down += (value === -1) - (mineVote(entry) === -1);
+  if (value) votes[entry.id] = value; else delete votes[entry.id];
+  repaint(entry);
+}
 
 async function vote(entry, value) {
-  if (busy.has(entry.id)) return;
-  busy.add(entry.id);
-  const before = { up: entry.up, down: entry.down, vote: votes[entry.id] ?? 0 };
-  const next = before.vote === value ? 0 : value;
-  const paint = () => document.querySelector(`[data-id="${entry.id}"]`)?.replaceWith(row(entry));
-  const apply = (v) => { if (v) votes[entry.id] = v; else delete votes[entry.id]; };
-  // 先改界面再等服务器，点下去马上有反应。
-  entry.up += (next === 1) - (before.vote === 1);
-  entry.down += (next === -1) - (before.vote === -1);
-  apply(next);
-  paint();
-  document.querySelector(`[data-id="${entry.id}"] .${value > 0 ? "up" : "down"}`)?.focus({ preventScroll: true });
+  let saved = mineVote(entry);
+  setVote(entry, saved === value ? 0 : value); // 先改界面，点下去马上有反应
+  if (sending.has(entry.id)) return; // 上一次还在路上，它回来后会接着发最新的
+  sending.add(entry.id);
   try {
-    const [latest] = await api("rpc/vote_entry", { p_entry: entry.id, p_visitor: visitor, p_value: next });
-    Object.assign(entry, latest);
-    store.set("votes", votes);
+    while (mineVote(entry) !== saved) {
+      const wanted = mineVote(entry);
+      const [latest] = await api("rpc/vote_entry", { p_entry: entry.id, p_visitor: visitor, p_value: wanted });
+      saved = wanted;
+      if (mineVote(entry) === wanted) Object.assign(entry, latest);
+    }
   } catch (error) {
-    Object.assign(entry, { up: before.up, down: before.down });
-    apply(before.vote);
+    setVote(entry, saved);
     say(error.message, true);
   }
-  busy.delete(entry.id);
-  paint();
+  sending.delete(entry.id);
+  store.set("votes", votes);
+  repaint(entry);
 }
 
 /* ---------- 发布 ---------- */
@@ -148,11 +162,14 @@ for (const button of document.querySelectorAll("[data-sort]")) {
 
 site = await (await fetch("data/site.json", { cache: "no-cache" })).json();
 $("rule").textContent = `收录规则：赞比踩多 ${site.rule.min_net} 个，放满 ${site.rule.min_hours} 小时，再由维护者看过，就会写进技能并自动发新版。`;
+// 先放上次保存的列表，不让人对着空白等；拿到最新的再换。
+entries = site.snapshot;
+render();
 try {
-  entries = await api("entries?select=id,original,rewrite,reason,up,down,builtin,created_at&order=id.desc&limit=1000");
+  const latest = await api("entries?select=id,original,rewrite,reason,up,down,builtin,created_at&order=id.desc&limit=1000");
+  entries = latest.map((e) => (sending.has(e.id) && entries.find((old) => old.id === e.id)) || e);
   $("send").disabled = false;
+  render();
 } catch {
-  entries = site.snapshot;
   say("暂时连不上服务器，下面是之前保存的内容，现在不能发布和点赞", true);
 }
-render();
