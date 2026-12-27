@@ -216,16 +216,16 @@ function problems(v) {
   return found;
 }
 
-/** GitHub 对网址长度有限制，太长的字段改用复制粘贴。 */
+/** 没登录的人会先被转去登录页，实测网址超过约 4000 个字符就报错。放不下的字段改用复制粘贴。 */
 function issueUrl(v) {
   const url = new URL(`https://github.com/${data.repo}/issues/new`);
   url.searchParams.set("template", "entry.yml");
-  url.searchParams.set("title", chars(v.original.split("\n")[0]).slice(0, 40).join(""));
+  url.searchParams.set("title", chars(v.original.split("\n")[0]).slice(0, 24).join(""));
   const left = [];
   for (const key of ["original", "context", "pattern", "rewrite", "reason", "keep_when"]) {
     if (!v[key]) continue;
     url.searchParams.set(key, v[key]);
-    if (url.href.length > 6000) {
+    if (url.href.length > 3800) {
       url.searchParams.delete(key);
       left.push(key);
     }

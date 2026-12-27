@@ -95,6 +95,14 @@ class Parse(unittest.TestCase):
         self.assertEqual(common.suspicious("它的四个脾气，什么活稳，什么活悬"), [])
 
 
+    def test_issue_form_matches_the_parser(self):
+        form = (common.ROOT / ".github/ISSUE_TEMPLATE/entry.yml").read_text("utf-8")
+        for key, title in common.HEADINGS.items():
+            self.assertRegex(form, rf"id: {key}\n    attributes:\n      label: {title}\n")
+        for pattern in common.PATTERNS:
+            self.assertIn(f"“{pattern['name']}”", form)
+
+
 class Votes(unittest.TestCase):
     def count(self, *votes, since=START):
         return common.count_votes(list(votes), since, {"alice"}, RULE)

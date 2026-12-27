@@ -58,7 +58,7 @@
 | 处理争议 | 先在投稿里回应，再加「争议已回应」标签。投稿人之后改了正文，这个标签会自动去掉 |
 | 重复投稿 | 加「重复」标签并关闭 |
 | 调整门槛 | 在 `community/config.json` 的 `rules` 末尾加一条，写上生效时间。已经在投票的条目沿用旧规则 |
-| 增加毛病分类 | 改 `community/patterns.json`，同时改 `.github/ISSUE_TEMPLATE/entry.yml` 里的选项 |
+| 增加毛病分类 | 改 `community/patterns.json`，同时改 `.github/ISSUE_TEMPLATE/entry.yml` 里的说明 |
 | 撤回已收录的条目 | 删掉 `community/entries/` 里对应的文件并推送，会自动发新版 |
 | 马上刷新 | 在 Actions 里手动运行「刷新」 |
 

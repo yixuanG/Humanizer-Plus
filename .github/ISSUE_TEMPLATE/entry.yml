@@ -32,22 +32,12 @@ body:
     attributes:
       label: 什么情况下可以保留
       description: 选填。防止技能把正常的话也改掉。空着的话，网友可以帮忙补。
-  - type: dropdown
+  # 用文本框而不用下拉框：GitHub 不能从网址预填下拉框，网站上选好的分类会丢。
+  - type: input
     id: pattern
     attributes:
       label: 像哪一类毛病
-      description: 选填，拿不准就空着。
-      options:
-        - 缩得太短
-        - 凭空树靶子
-        - 故作揭秘
-        - 空话裹着动作
-        - 硬凑数字和对仗
-        - 比喻和拟人用偏了
-        - 咨询师口吻
-        - 拔高和卖关子
-        - 铺垫、过渡和空结尾
-        - 其他
+      description: 选填，拿不准就空着。可以填：“缩得太短”、“凭空树靶子”、“故作揭秘”、“空话裹着动作”、“硬凑数字和对仗”、“比喻和拟人用偏了”、“咨询师口吻”、“拔高和卖关子”、“铺垫、过渡和空结尾”、“其他”。
   - type: checkboxes
     id: consent
     attributes:
