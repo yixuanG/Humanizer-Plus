@@ -31,7 +31,7 @@
 
 ## 一起改
 
-打开[网站](https://yixuang.github.io/Humanizer-Plus/)，写下有 AI 味的原句，再写自然的说法，或者说说为什么别扭。不用注册，看到别人写的可以点赞或踩。
+打开[网站](https://yixuang.github.io/Humanizer-Plus/)，写下有 AI 味的原句，再写自然的说法，或者说说哪里别扭。不用注册，看到别人写的可以点赞或踩。
 
 赞比踩多 3 个、放满 48 小时的句子，由维护者看过后写进 [references/community.md](references/community.md)，并自动发新版。维护方法见 [CONTRIBUTING.md](CONTRIBUTING.md)。
 

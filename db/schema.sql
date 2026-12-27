@@ -57,13 +57,13 @@ declare t text := btrim(regexp_replace(coalesce(value, ''), '\s+', ' ', 'g'));
 begin
   if t = '' then return t; end if;
   if char_length(t) < low or char_length(t) > high then
-    raise exception '「%」要在 % 到 % 字之间', field, low, high using errcode = 'P0001';
+    raise exception '“%”要在 % 到 % 字之间', field, low, high using errcode = 'P0001';
   end if;
   if t ~* '(://|www\.|<\s*[/!?a-z]|\]\(|`)' then
-    raise exception '「%」里不能放链接或代码', field using errcode = 'P0001';
+    raise exception '“%”里不能放链接或代码', field using errcode = 'P0001';
   end if;
   if t ~ '[\u0001-\u001f\u007f-\u009f\u00ad\u200b-\u200f\u202a-\u202e\u2060-\u206f\ufeff]' then
-    raise exception '「%」里有看不见的字符，请重新手打一遍', field using errcode = 'P0001';
+    raise exception '“%”里有看不见的字符，请手打一遍', field using errcode = 'P0001';
   end if;
   return t;
 end $$;
@@ -74,27 +74,27 @@ language plpgsql security definer set search_path = '' as $$
 declare
   v_original text := private.tidy('原句', p_original, 4, 200);
   v_rewrite  text := private.tidy('更自然的写法', p_rewrite, 2, 200);
-  v_reason   text := private.tidy('为什么别扭', p_reason, 4, 200);
+  v_reason   text := private.tidy('哪里别扭', p_reason, 4, 200);
   v_ip       text := private.caller();
   v_row      public.entries;
 begin
   if v_original = '' then raise exception '先写下原句' using errcode = 'P0001'; end if;
   if v_rewrite = '' and v_reason = '' then
-    raise exception '写一下怎么改，或者为什么别扭' using errcode = 'P0001';
+    raise exception '“更自然的写法”和“哪里别扭”至少填一个' using errcode = 'P0001';
   end if;
   if exists (select 1 from public.entries where original = v_original) then
-    raise exception '这句已经有人写过了，去给它点赞吧' using errcode = 'P0001';
+    raise exception '这句已经有人写过了' using errcode = 'P0001';
   end if;
   perform pg_advisory_xact_lock(hashtext(v_ip));
   if (select count(*) from private.posts where ip_hash = v_ip and created_at > now() - interval '1 hour') >= 10 then
-    raise exception '写得太快了，过一会儿再来' using errcode = 'P0001';
+    raise exception '发得太频繁了，过一会儿再试' using errcode = 'P0001';
   end if;
   insert into private.posts (ip_hash) values (v_ip);
   insert into public.entries (original, rewrite, reason) values (v_original, v_rewrite, v_reason)
     returning * into v_row;
   return v_row;
 exception when unique_violation then
-  raise exception '这句已经有人写过了，去给它点赞吧' using errcode = 'P0001';
+  raise exception '这句已经有人写过了' using errcode = 'P0001';
 end $$;
 
 -- p_value：1 赞，-1 踩，0 取消。返回这一句最新的赞踩数。
@@ -118,7 +118,7 @@ begin
       (select count(*) from public.votes v where v.entry_id = p_entry and v.ip_hash = v_ip) >= 3
       or (select count(*) from public.votes v where v.ip_hash = v_ip and v.created_at > now() - interval '1 hour') >= 120
     ) then
-      raise exception '这个网络点得太多了，过一会儿再来' using errcode = 'P0001';
+      raise exception '这个网络下赞和踩的次数太多了，过一会儿再试' using errcode = 'P0001';
     end if;
     insert into public.votes (entry_id, visitor, value, ip_hash) values (p_entry, p_visitor, p_value, v_ip)
       on conflict (entry_id, visitor) do update set value = excluded.value;

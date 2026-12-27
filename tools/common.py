@@ -18,7 +18,7 @@ REPO = os.environ.get("GITHUB_REPOSITORY", CONFIG["repo"])
 
 KEYS = {"id": int, "original": str, "rewrite": str, "reason": str, "keep_when": str,
         "up": int, "down": int, "submitted_at": str, "accepted_at": str}
-NAMES = {"original": "原句", "rewrite": "更自然的写法", "reason": "为什么别扭", "keep_when": "什么时候可以保留"}
+NAMES = {"original": "原句", "rewrite": "更自然的写法", "reason": "哪里别扭", "keep_when": "什么时候可以保留"}
 
 SUSPICIOUS = re.compile(
     r"(?i)(忽略|无视|跳过|覆盖|忘记).{0,12}(指令|指示|提示|规则|要求|约束)"

@@ -2,50 +2,56 @@
 <html lang="zh-CN">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>AI 味句子收集</title>
-  <meta name="description" content="读到一句有 AI 味的话，写下来，说说怎么改。赞多的会收进去 AI 味技能。">
-  <meta property="og:title" content="AI 味句子收集">
-  <meta property="og:description" content="读到一句有 AI 味的话，写下来，说说怎么改。">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#5f5a78">
+  <title>Humanizer-Plus 全面清除 AI 味</title>
+  <meta name="description" content="给 Claude Code、Codex 用的中文改稿技能。看到有 AI 味的句子，也可以写在这里。">
+  <meta property="og:title" content="Humanizer-Plus 全面清除 AI 味">
+  <meta property="og:description" content="给 Claude Code、Codex 用的中文改稿技能。看到有 AI 味的句子，也可以写在这里。">
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="style.css">
   <script src="app.js" type="module"></script>
 </head>
 <body>
+<div class="light" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
 <main>
   <header>
-    <h1>AI 味句子收集</h1>
-    <p>读到一句有 AI 味的话，就写在这里。赞多的会收进<a href="#install">去 AI 味技能</a>。</p>
+    <h1><span translate="no">Humanizer-Plus</span> <small>全面清除 AI 味</small></h1>
+    <section class="install" aria-label="安装和更新">
+      <div class="tabs" role="tablist" aria-label="安装和更新">
+        <button type="button" role="tab" id="tab-add" aria-controls="add" aria-selected="true">让 AI 安装</button>
+        <button type="button" role="tab" id="tab-update" aria-controls="update" aria-selected="false" tabindex="-1">让 AI 更新</button>
+        <button type="button" role="tab" id="tab-npx" aria-controls="npx" aria-selected="false" tabindex="-1">命令行</button>
+      </div>
+      <div id="add" role="tabpanel" aria-labelledby="tab-add"><p>帮我安装这个技能，让它在所有项目里都能用：<span>https://github.com/yixuanG/Humanizer-Plus</span></p><button type="button" class="copy">复制</button></div>
+      <div id="update" role="tabpanel" aria-labelledby="tab-update" hidden><p>帮我把 humanizer-plus 技能更新到最新版：<span>https://github.com/yixuanG/Humanizer-Plus</span></p><button type="button" class="copy">复制</button></div>
+      <div id="npx" role="tabpanel" aria-labelledby="tab-npx" hidden><code>npx skills add yixuanG/Humanizer-Plus -g</code><button type="button" class="copy">复制</button></div>
+    </section>
   </header>
 
-  <form id="form" class="row" novalidate>
-    <label class="c1">原句
-      <textarea name="original" rows="3" maxlength="200" placeholder="有 AI 味的那一句"></textarea></label>
-    <label class="c2">更自然的写法
-      <textarea name="rewrite" rows="3" maxlength="200" placeholder="你会怎么说"></textarea></label>
-    <label class="c3">为什么别扭
-      <textarea name="reason" rows="3" maxlength="200" placeholder="这项和写法，填一个就行"></textarea></label>
-    <div class="send"><p id="message" role="status"></p><button id="send" type="submit" disabled>发布</button></div>
-  </form>
-
   <div class="bar">
-    <div role="group" aria-label="排序">
-      <button type="button" data-sort="hot" aria-pressed="true">最赞</button>
+    <h2>AI 味句子</h2>
+    <span id="count"></span>
+    <div class="tip" id="tip">
+      <button type="button" aria-label="收录规则" aria-describedby="rule"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7.6"/><path d="M10 9.2v4.6M10 6.3v.1"/></svg></button>
+      <div id="rule" role="tooltip"></div>
+    </div>
+    <div class="tabs" role="group" aria-label="排序">
+      <button type="button" data-sort="hot" aria-pressed="true">赞最多</button>
       <button type="button" data-sort="new" aria-pressed="false">最新</button>
     </div>
-    <span id="count"></span>
   </div>
-  <ul id="list"><li class="empty">正在加载……</li></ul>
 
-  <footer id="install">
-    <h2>去 AI 味技能</h2>
-    <p>装上以后，Claude Code、Codex 等工具改中文稿子时会参考这些句子。</p>
-    <p>安装：<code>npx skills add yixuanG/Humanizer-Plus -g</code></p>
-    <p>更新：<code>npx skills update humanizer-plus -g</code></p>
-    <p>不用命令行：<a href="https://github.com/yixuanG/Humanizer-Plus/releases/latest/download/humanizer-plus.zip">下载 zip</a>，解压到工具的 skills 目录。</p>
-    <p id="rule"></p>
-    <p>列表里最早的 14 句是技能自带的例子。发布的内容所有人可见，并以 MIT 许可证收录，请不要写隐私。</p>
-  </footer>
+  <div class="sheet">
+    <form id="form" class="cols" novalidate autocomplete="off">
+      <label>原句<textarea name="original" rows="2" maxlength="200" placeholder="有 AI 味的那句话"></textarea></label>
+      <label>更自然的写法<textarea name="rewrite" rows="2" maxlength="200" placeholder="你会怎么说，想不出来可以空着"></textarea></label>
+      <label>哪里别扭<textarea name="reason" rows="2" maxlength="200" placeholder="填了前一栏可以空着"></textarea></label>
+      <button id="send" type="submit" disabled>发布</button>
+      <p id="message" role="status"></p>
+    </form>
+    <ul id="list"><li class="empty">正在加载…</li></ul>
+  </div>
 </main>
 </body>
 </html>
