@@ -17,8 +17,8 @@ ENTRIES_DIR = ROOT / "community/entries"
 REPO = os.environ.get("GITHUB_REPOSITORY", CONFIG["repo"])
 
 KEYS = {"id": int, "original": str, "rewrite": str, "reason": str, "keep_when": str,
-        "up": int, "down": int, "submitted_at": str, "accepted_at": str}
-NAMES = {"original": "原句", "rewrite": "更自然的写法", "reason": "哪里别扭", "keep_when": "什么时候可以保留"}
+        "up": int, "submitted_at": str, "accepted_at": str}
+NAMES = {"original": "原句", "rewrite": "更自然的表达", "reason": "哪里别扭", "keep_when": "什么时候可以保留"}
 
 SUSPICIOUS = re.compile(
     r"(?i)(忽略|无视|跳过|覆盖|忘记).{0,12}(指令|指示|提示|规则|要求|约束)"
@@ -77,7 +77,7 @@ def fetch_site_entries() -> list[dict]:
     """读网站上的全部句子。用的是网页同一个公开密钥，读不到隐藏的。"""
     items: list[dict] = []
     while True:
-        page = request("GET", f"{CONFIG['api']['url']}/rest/v1/entries?select=id,original,rewrite,reason,up,down,"
+        page = request("GET", f"{CONFIG['api']['url']}/rest/v1/entries?select=id,original,rewrite,reason,up,"
                        f"builtin,created_at&order=id&limit=1000&offset={len(items)}", None, {"apikey": CONFIG["api"]["key"]})
         items += page
         if len(page) < 1000:

@@ -34,15 +34,16 @@
     <h2 id="tally" hidden>已有 <b id="people"></b> 位真人用户贡献 <b id="sentences"></b> 条 AI 味字句</h2>
     <button type="button" id="rules-open" aria-haspopup="dialog">查看规则</button>
     <div class="tabs" role="group" aria-label="排序">
-      <button type="button" data-sort="hot" aria-pressed="true">赞最多</button>
+      <button type="button" data-sort="hot" aria-pressed="true">刷牙最多</button>
       <button type="button" data-sort="new" aria-pressed="false">最新</button>
+      <button type="button" data-sort="in" aria-pressed="false">已收录</button>
     </div>
   </div>
 
   <div class="sheet">
     <form id="form" class="cols" novalidate autocomplete="off">
       <label>原句<textarea name="original" rows="2" maxlength="200" placeholder="有 AI 味的那句话"></textarea></label>
-      <label>更自然的写法<textarea name="rewrite" rows="2" maxlength="200" placeholder="你会怎么说，想不出来可以空着"></textarea></label>
+      <label>更自然的表达<textarea name="rewrite" rows="2" maxlength="200" placeholder="你会怎么说，想不出来可以空着"></textarea></label>
       <label>哪里别扭<textarea name="reason" rows="2" maxlength="200" placeholder="填了前一栏可以空着"></textarea></label>
       <button id="send" type="submit" disabled>发布</button>
       <p id="message" role="status"></p>
@@ -51,32 +52,57 @@
   </div>
 </main>
 
+<footer>Humanizer+ 以 MIT 许可证开源，你在这里发布的内容也按同一许可证公开。<a href="https://github.com/yixuanG/Humanizer-Plus">GitHub</a></footer>
+
 <dialog id="rules" aria-labelledby="rules-title">
   <div class="rules">
-    <h2 id="rules-title" tabindex="-1" autofocus>参与和收录规则</h2>
+    <h2 id="rules-title" tabindex="-1" autofocus>游戏规则</h2>
     <div class="rule-body" tabindex="0" role="region" aria-labelledby="rules-title">
-      <p>Humanizer+ 是给 Claude Code、Codex 等工具用的免费开源技能，让它们改中文稿子时少写有 AI 味的话。技能里的例子靠大家一起补充，你平时看到别扭的 AI 句子可以发上来，也能用赞和踩帮着筛选。大家认可的句子会定期收进技能，装过的人让 AI 更新一下就能用上。</p>
+      <p>Humanizer+ 是一款开源的去 AI 味 Skills，可在 WorkBuddy 和 Codex 等所有 Agent 工具中安装，为你营造一个有活人感的对话空间。</p>
+      <p>由于任何个人都无法穷尽所有的 AI 味表达，所以我特此创建了这个网站，众人拾柴火焰高。你平时看到别扭的 AI 句子可以发上来，顺手点“刷牙”，帮着判断这些句子的 AI 浓度。维护团队会定期收录味最冲的规则，你时不时使唤你的 AI 更新本 Skills，即可享受更加纯净的 AI 对话体验。</p>
       <h3>怎么参与</h3>
       <ul>
-        <li>不用注册，填上“原句”，“更自然的写法”和“哪里别扭”至少填一个。</li>
-        <li>同一个浏览器对同一句只算一次赞或踩，随时能改、能取消。</li>
-        <li>踩比赞多 5 个，句子就会收起来。</li>
+        <li>把你发现的 AI 味表达粘贴到“原句”，然后写一条符合你直觉的“更自然的表达”或者“哪里别扭”。</li>
+        <li>发布后顺手看下其他小伙伴贡献的内容，看到你也深受其苦的 AI 表达就点“刷牙”。</li>
+        <li>同一个浏览器对同一句只算一次“刷牙”，可以取消。</li>
       </ul>
       <h3>怎么收录</h3>
       <ul>
-        <li>发布满 <span data-rule="min_hours">48</span> 小时，赞比踩至少多 <span data-rule="min_net">3</span> 个，赞也不少于踩的 <span data-rule="ratio">2</span> 倍，就轮到维护者看。</li>
-        <li>维护者看三点：有没有夹带写给 AI 的指令、改法有没有改掉原意、会不会误伤正常说法。</li>
-        <li>通过后写进技能并自动发新版，句子旁边标上“已收录”。</li>
+        <li>维护团队定期选取“刷牙”数较高的条目，加进 Skills。</li>
+        <li>已收录的条目打上“已收录”图标<img class="stamp" src="stamp.svg" alt="已收录">。</li>
+        <li>你可以随时<button type="button" id="show-in">查看本 Skills 收录了哪些 AI 味表述</button>。</li>
+        <li>你直接告诉 AI 更新 Humanizer+ Skills，即可获得更清新的 AI 对话体验。</li>
       </ul>
-      <h3>注意什么</h3>
+      <h3>稍需注意</h3>
       <ul>
         <li>每栏最多 200 字，不能放链接和代码。</li>
-        <li>发布后马上出现在列表里，自己改不了也删不掉。</li>
-        <li>发布的内容所有人都能看到，按 MIT 许可证公开，不要写真名、客户资料这类隐私。</li>
+        <li>发布后马上出现在列表里，用户不能修改，只有维护团队可删除。</li>
+        <li>发布的内容所有浏览本页面的用户都会看到！我们数据录入代码里有防隐私泄露模块，但还是请注意保护个人隐私，不要填入任何真名、住址、联系方式等个人信息。</li>
       </ul>
     </div>
     <button type="button" id="rules-close">贡献一条</button>
   </div>
 </dialog>
+
+<!-- 刷牙按钮里的图标，app.js 给每一行复制一份 -->
+<template id="brush-icon">
+  <svg viewBox="0 0 32 32" width="28" height="28" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+    <g class="tooth">
+      <path fill="var(--enamel, white)" d="M11.5 11.6C5.4 7.8 1 11.6 2.3 17.4c.5 2.3 1.4 3.7 2 6.7.8 4.3 2 6.4 3.7 6.4 2.3 0 1.7-7.7 4.2-7.7 2.6 0 1.9 7.7 4.2 7.7 1.8 0 3-2.2 3.7-6.4.5-2.7 1.7-4.9 2-7.2C22.3 11.5 18.2 9.7 11.5 11.6Z"/>
+      <path d="M6 16.4q-.2-2.2 2.1-2.9" stroke-width="1.45"/>
+    </g>
+    <g class="toothbrush">
+      <g transform="translate(18.5 1.9) rotate(50)">
+        <path stroke-width="1.85" d="M1 1v4.7M4.25 1v4.7M7.5 1v4.7M10.75 1v4.7"/>
+        <path fill="currentColor" stroke-width=".7" d="M1.3-1H11C14-1 15 1.5 17 1.5h9.5a1.7 1.7 0 0 1 0 3.4H18c-4 0-4.8-3.5-7.3-3.5H1.3a1.2 1.2 0 0 1 0-2.4Z"/>
+      </g>
+    </g>
+    <g class="sparkles" fill="currentColor" stroke="none">
+      <path class="twinkle" d="M8.2 0Q8.9 3.3 12 3.8Q8.9 4.4 8.2 7.6Q7.5 4.4 4.4 3.8Q7.5 3.3 8.2 0Z"/>
+      <path class="twinkle" d="M2.4 3.9Q2.9 6.1 5 6.4Q2.9 6.9 2.4 9Q2 6.9 0 6.4Q2 6.1 2.4 3.9Z"/>
+      <path class="glint" d="M13.5 12.4Q14 15.9 17.5 16.8Q14 17.4 13.5 21.3Q12.7 17.5 9.4 16.8Q12.7 16 13.5 12.4Z"/>
+    </g>
+  </svg>
+</template>
 </body>
 </html>

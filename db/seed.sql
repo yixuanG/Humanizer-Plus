@@ -1,4 +1,4 @@
--- 开张时放上去的句子，挑自技能的 references/usage.md 和 checklist.md。赞踩都从 0 开始。
+-- 开张时放上去的句子，挑自技能的 references/usage.md 和 checklist.md。刷牙次数从 0 开始。
 -- 在 schema.sql 之后运行，可以重复运行。
 insert into public.entries (original, rewrite, reason, builtin) values
   ('你要做的不是担心交期，而是确认库存', '先确认库存', '没人说担心交期，凭空纠正别人', true),

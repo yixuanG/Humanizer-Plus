@@ -42,33 +42,35 @@ function el(tag, props = {}, ...children) {
   return node;
 }
 
-const THUMB = "M2.5 9h3v8h-3zM8 17V9.2l3.1-6.4c1.4 0 2.2 1 1.9 2.4L12.4 8h4a1.7 1.7 0 0 1 1.6 2.2l-1.6 5.5A1.8 1.8 0 0 1 14.7 17z";
+const isIn = (entry) => entry.builtin || site.accepted.includes(entry.id); // 开张时放的就是技能里已有的例子
 
-function thumb(entry, value, label, count) {
-  const button = el("button", { type: "button", class: value > 0 ? "up" : "down", title: label,
-    "aria-label": `${label}，现在 ${count} 个`, "aria-pressed": String(votes[entry.id] === value) });
-  button.innerHTML = `<svg viewBox="0 0 20 20" aria-hidden="true"><path d="${THUMB}"/></svg>`;
-  if (count) button.append(String(count));
-  button.addEventListener("click", () => vote(entry, value));
+function brushButton(entry) {
+  const button = el("button", { type: "button", class: "brush", title: "刷牙" }, $("brush-icon").content.cloneNode(true), el("span", { class: "times" }));
+  button.addEventListener("click", () => brush(entry));
   return button;
 }
 
-const score = (entry) => entry.up - entry.down;
+/** 只更新按钮，不重建整行，动画才不会被打断。 */
+function paint(entry, button = document.querySelector(`[data-id="${entry.id}"] .brush`)) {
+  if (!button) return;
+  button.setAttribute("aria-pressed", String(Boolean(votes[entry.id])));
+  button.setAttribute("aria-label", `刷牙，现在 ${entry.up} 次`);
+  button.querySelector(".times").textContent = entry.up || "";
+}
 
 function row(entry) {
-  const original = el("div", { class: "original" }, entry.original);
-  if (site.accepted.includes(entry.id)) original.append(" ", el("span", { class: "tag" }, "已收录"));
+  const button = brushButton(entry);
+  paint(entry, button);
   return el("li", { class: `cols${mine.has(entry.id) ? " fresh" : ""}`, "data-id": entry.id },
-    original, el("div", { class: "rewrite" }, entry.rewrite), el("div", { class: "reason" }, entry.reason),
-    el("div", { class: "vote" }, thumb(entry, 1, "赞", entry.up), thumb(entry, -1, "踩", entry.down)));
+    el("div", { class: "original" }, entry.original), el("div", { class: "rewrite" }, entry.rewrite), el("div", { class: "reason" }, entry.reason),
+    el("div", { class: "vote" }, button), ...(isIn(entry) ? [el("img", { class: "stamp", src: "stamp.svg", alt: "已收录" })] : []));
 }
 
 function render() {
   const newest = (a, b) => b.created_at.localeCompare(a.created_at) || b.id - a.id;
-  const order = sort === "new" ? newest : (a, b) => score(b) - score(a) || newest(a, b);
-  // 踩得太多的收起来；自己刚写的放最上面，免得找不到。
-  const shown = entries.filter((e) => score(e) > -5 || mine.has(e.id))
-    .sort((a, b) => mine.has(b.id) - mine.has(a.id) || order(a, b));
+  const order = sort === "new" ? newest : (a, b) => b.up - a.up || newest(a, b);
+  // 自己刚写的放最上面，免得找不到。
+  const shown = entries.filter((e) => sort !== "in" || isIn(e)).sort((a, b) => mine.has(b.id) - mine.has(a.id) || order(a, b));
   $("list").replaceChildren(...(shown.length ? shown.map(row) : [el("li", { class: "empty" }, "还没有人写，来写第一句。")]));
 }
 
@@ -77,47 +79,47 @@ function say(text, bad = false) {
   $("message").className = bad ? "bad" : "";
 }
 
-/* ---------- 赞和踩 ---------- */
+/* ---------- 刷牙 ---------- */
 
 const sending = new Set();
-const mineVote = (entry) => votes[entry.id] ?? 0;
+const brushed = (entry) => (votes[entry.id] ? 1 : 0);
 
-function repaint(entry) {
-  const old = document.querySelector(`[data-id="${entry.id}"]`);
-  if (!old) return;
-  const focused = old.contains(document.activeElement) && document.activeElement.className;
-  const fresh = row(entry);
-  old.replaceWith(fresh);
-  if (focused) fresh.querySelector(`.${focused}`)?.focus({ preventScroll: true });
+/** 只改界面和本地记录。 */
+function setBrushed(entry, value) {
+  entry.up += value - brushed(entry);
+  if (value) votes[entry.id] = 1; else delete votes[entry.id];
+  paint(entry);
 }
 
-/** 只改界面和本地记录：把自己对这一句的态度换成 value。 */
-function setVote(entry, value) {
-  entry.up += (value === 1) - (mineVote(entry) === 1);
-  entry.down += (value === -1) - (mineVote(entry) === -1);
-  if (value) votes[entry.id] = value; else delete votes[entry.id];
-  repaint(entry);
+function animate(entry) {
+  const button = document.querySelector(`[data-id="${entry.id}"] .brush`);
+  button.classList.remove("brushing");
+  void button.offsetWidth; // 连点时让动画从头播
+  button.classList.add("brushing");
+  clearTimeout(button.timer);
+  button.timer = setTimeout(() => button.classList.remove("brushing"), 900);
 }
 
-async function vote(entry, value) {
-  let saved = mineVote(entry);
-  setVote(entry, saved === value ? 0 : value); // 先改界面，点下去马上有反应
+async function brush(entry) {
+  let saved = brushed(entry);
+  setBrushed(entry, 1 - saved); // 先改界面，点下去马上有反应
+  if (brushed(entry)) animate(entry);
   if (sending.has(entry.id)) return; // 上一次还在路上，它回来后会接着发最新的
   sending.add(entry.id);
   try {
-    while (mineVote(entry) !== saved) {
-      const wanted = mineVote(entry);
+    while (brushed(entry) !== saved) {
+      const wanted = brushed(entry);
       const [latest] = await api("rpc/vote_entry", { p_entry: entry.id, p_visitor: visitor, p_value: wanted });
       saved = wanted;
-      if (mineVote(entry) === wanted) Object.assign(entry, latest);
+      if (brushed(entry) === wanted) entry.up = latest.up;
     }
   } catch (error) {
-    setVote(entry, saved);
+    setBrushed(entry, saved);
     say(error.message, true);
   }
   sending.delete(entry.id);
   store.set("votes", votes);
-  repaint(entry);
+  paint(entry);
 }
 
 /* ---------- 发布 ---------- */
@@ -129,7 +131,7 @@ form.addEventListener("submit", async (event) => {
   const missing = !text.original ? "original" : !text.rewrite && !text.reason ? "rewrite" : "";
   for (const field of form.querySelectorAll("textarea")) field.setAttribute("aria-invalid", String(field.name === missing));
   if (missing) {
-    say(missing === "original" ? "先写下原句" : "“更自然的写法”和“哪里别扭”至少填一个", true);
+    say(missing === "original" ? "先写下原句" : "“更自然的表达”和“哪里别扭”至少填一个", true);
     form.elements[missing].focus();
     return;
   }
@@ -153,13 +155,12 @@ form.addEventListener("keydown", (event) => {
   if (event.key === "Enter" && (event.metaKey || event.ctrlKey) && !event.isComposing) form.requestSubmit();
 });
 
-for (const button of document.querySelectorAll("[data-sort]")) {
-  button.addEventListener("click", () => {
-    sort = button.dataset.sort;
-    document.querySelectorAll("[data-sort]").forEach((b) => b.setAttribute("aria-pressed", String(b === button)));
-    render();
-  });
+function sortBy(name) {
+  sort = name;
+  document.querySelectorAll("[data-sort]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.sort === name)));
+  render();
 }
+for (const button of document.querySelectorAll("[data-sort]")) button.addEventListener("click", () => sortBy(button.dataset.sort));
 
 /* ---------- 安装：切换标签、复制 ---------- */
 
@@ -203,10 +204,17 @@ for (const button of document.querySelectorAll(".copy")) {
 const rules = $("rules");
 $("rules-open").addEventListener("click", () => rules.showModal());
 rules.addEventListener("click", (event) => { if (event.target === rules) rules.close(); }); // 点蒙版也关
+const smooth = () => (matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth");
 $("rules-close").addEventListener("click", () => {
   rules.close();
   form.elements.original.focus({ preventScroll: true });
-  form.scrollIntoView({ block: "center", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+  form.scrollIntoView({ block: "center", behavior: smooth() });
+});
+$("show-in").addEventListener("click", () => {
+  rules.close();
+  sortBy("in");
+  document.querySelector("[data-sort=in]").focus({ preventScroll: true });
+  $("list").scrollIntoView({ block: "start", behavior: smooth() });
 });
 
 /* ---------- 多少人、多少条：条数是列表里的总数 ---------- */
@@ -222,19 +230,16 @@ const refreshStats = () => api("rpc/site_stats", {}).then(([stats]) => showStats
 /* ---------- 启动 ---------- */
 
 site = await (await fetch("data/site.json", { cache: "no-cache" })).json();
-for (const [name, value] of Object.entries(site.rule)) {
-  for (const node of document.querySelectorAll(`[data-rule="${name}"]`)) node.textContent = value;
-}
 showStats(site.stats);
 // 先放上次保存的列表，不让人对着空白等；拿到最新的再换。
 entries = site.snapshot;
 render();
 try {
-  const latest = await api("entries?select=id,original,rewrite,reason,up,down,builtin,created_at&order=id.desc&limit=1000");
+  const latest = await api("entries?select=id,original,rewrite,reason,up,builtin,created_at&order=id.desc&limit=1000");
   entries = latest.map((e) => (sending.has(e.id) && entries.find((old) => old.id === e.id)) || e);
   $("send").disabled = false;
   render();
   refreshStats();
 } catch {
-  say("暂时连不上服务器，现在还不能发布、点赞或点踩。", true);
+  say("暂时连不上服务器，现在还不能发布和刷牙。", true);
 }

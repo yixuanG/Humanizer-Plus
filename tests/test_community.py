@@ -16,13 +16,13 @@ import collect  # noqa: E402
 import common  # noqa: E402
 
 # 测试用自己的门槛，维护者调 config.json 时不会连带弄红。
-common.CONFIG["rule"] = {"min_net": 3, "ratio": 2, "min_hours": 48}
+common.CONFIG["rule"] = {"min_up": 3, "min_hours": 48}
 common.CONFIG["digest_chars"] = 3500
 NOW = common.dt.datetime.fromisoformat("2026-12-30T00:00:00+00:00")
 
 
 def item(number=1, **extra):
-    return {"id": number, "original": f"第{number}句别扭的话", "rewrite": "正常的话", "reason": "", "up": 3, "down": 0,
+    return {"id": number, "original": f"第{number}句别扭的话", "rewrite": "正常的话", "reason": "", "up": 3,
             "builtin": False, "created_at": "2026-12-27T00:00:00+00:00"} | extra
 
 
@@ -48,8 +48,7 @@ class Check(unittest.TestCase):
 
 class Collect(unittest.TestCase):
     def test_ready(self):
-        for extra, want in (({}, True), ({"up": 2}, False), ({"up": 5, "down": 2}, True), ({"up": 6, "down": 4}, False),
-                            ({"up": 9, "down": 5}, False), ({"builtin": True, "up": 99}, False),
+        for extra, want in (({}, True), ({"up": 2}, False), ({"up": 30}, True), ({"builtin": True, "up": 99}, False),
                             ({"created_at": "2026-12-28T12:00:00+00:00"}, False)):
             self.assertEqual(collect.ready(item(**extra), NOW), want, extra)
 

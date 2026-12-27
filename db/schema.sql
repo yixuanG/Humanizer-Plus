@@ -7,21 +7,22 @@ create table if not exists public.entries (
   rewrite    text not null default '',
   reason     text not null default '',
   up         int  not null default 0,
-  down       int  not null default 0,
   builtin    boolean not null default false,  -- 技能原来就有的例子，不参加收录
   hidden     boolean not null default false,  -- 维护者勾上就从网站消失
   created_at timestamptz not null default now()
 );
 
--- 谁投过什么。visitor 是浏览器里的随机编号，ip_hash 是加盐后的摘要，都不公开。
+-- 谁给哪句刷过牙。visitor 是浏览器里的随机编号，ip_hash 是加盐后的摘要，都不公开。
 create table if not exists public.votes (
   entry_id   bigint not null references public.entries on delete cascade,
   visitor    uuid not null,
-  value      smallint not null check (value in (-1, 1)),
   ip_hash    text not null,
   created_at timestamptz not null default now(),
   primary key (entry_id, visitor)
 );
+-- 早先有过“踩”，后来取消了。
+alter table public.entries drop column if exists down;
+alter table public.votes drop column if exists value;
 create index if not exists votes_ip on public.votes (ip_hash, created_at);
 
 create schema if not exists private;
@@ -53,10 +54,30 @@ language sql stable security definer set search_path = '' as $$
   from private.salt s limit 1
 $$;
 
--- 去掉首尾空白，拦下链接、网页标签和看不见的字符。
+-- 防隐私泄露：认出联系方式、证件号和门牌地址，返回是哪一种，没有就返回空。认不出人名。
+create or replace function private.leak(value text) returns text
+language sql immutable set search_path = '' as $$
+  select case
+    when t ~* '[a-z0-9._%+-]+@[a-z0-9-]+(\.[a-z0-9-]+)+' then '邮箱'
+    when d ~ '(^|[^0-9])[1-9][0-9]{5}(19|20)[0-9]{2}(0[1-9]|1[0-2])([0-2][0-9]|3[01])[0-9]{3}[0-9Xx]([^0-9]|$)' then '身份证号'
+    when d ~ '(^|[^0-9])(86)?1[3-9][0-9]{9}([^0-9]|$)' then '手机号'
+    when d ~ '(^|[^0-9])[0-9]{16,19}([^0-9]|$)' then '银行卡号'
+    when t ~ '(^|[^0-9])0[0-9]{2,3}[- ]?[0-9]{7,8}([^0-9]|$)' then '电话号码'
+    when t ~* '(微信|薇信|v信|wechat|weixin|vx|qq|扣扣)\s*(号|id)?\s*[:是]\s*[a-z0-9_-]{5,}'
+      or t ~* '(微信|薇信|v信|wechat|weixin|vx|qq|扣扣)\s*(号|id)?\s*[a-z_-]*[0-9][a-z0-9_-]{4,}' then '微信号或 QQ 号'
+    when t ~ '(路|街|巷|大道|胡同)\s*[0-9]+\s*(号|弄)'
+      or t ~ '[0-9]+\s*(栋|幢|座|号楼|单元)\s*[0-9]+\s*(单元|室|号|层|楼)' then '住址'
+  end
+  from (select n as t, regexp_replace(n, '(?<=[0-9])[- ](?=[0-9])', '', 'g') as d
+        from (select normalize(value, NFKC) as n) a) b
+$$;
+
+-- 去掉首尾空白，拦下链接、网页标签、看不见的字符和隐私信息。
 create or replace function private.tidy(field text, value text, low int, high int) returns text
 language plpgsql immutable set search_path = '' as $$
-declare t text := btrim(regexp_replace(coalesce(value, ''), '\s+', ' ', 'g'));
+declare
+  t text := btrim(regexp_replace(coalesce(value, ''), '\s+', ' ', 'g'));
+  found text;
 begin
   if t = '' then return t; end if;
   if char_length(t) < low or char_length(t) > high then
@@ -68,6 +89,10 @@ begin
   if t ~ '[\u0001-\u001f\u007f-\u009f\u00ad\u200b-\u200f\u202a-\u202e\u2060-\u206f\ufeff]' then
     raise exception '“%”里有看不见的字符，请手打一遍', field using errcode = 'P0001';
   end if;
+  found := private.leak(t);
+  if found is not null then
+    raise exception '“%”里好像有%，去掉再发', field, found using errcode = 'P0001';
+  end if;
   return t;
 end $$;
 
@@ -77,14 +102,14 @@ returns public.entries
 language plpgsql security definer set search_path = '' as $$
 declare
   v_original text := private.tidy('原句', p_original, 4, 200);
-  v_rewrite  text := private.tidy('更自然的写法', p_rewrite, 2, 200);
+  v_rewrite  text := private.tidy('更自然的表达', p_rewrite, 2, 200);
   v_reason   text := private.tidy('哪里别扭', p_reason, 4, 200);
   v_ip       text := private.caller();
   v_row      public.entries;
 begin
   if v_original = '' then raise exception '先写下原句' using errcode = 'P0001'; end if;
   if v_rewrite = '' and v_reason = '' then
-    raise exception '“更自然的写法”和“哪里别扭”至少填一个' using errcode = 'P0001';
+    raise exception '“更自然的表达”和“哪里别扭”至少填一个' using errcode = 'P0001';
   end if;
   if exists (select 1 from public.entries where original = v_original) then
     raise exception '这句已经有人写过了' using errcode = 'P0001';
@@ -101,13 +126,14 @@ exception when unique_violation then
   raise exception '这句已经有人写过了' using errcode = 'P0001';
 end $$;
 
--- p_value：1 赞，-1 踩，0 取消。返回这一句最新的赞踩数。
+-- 刷牙。p_value：1 刷，0 取消。返回这一句最新的次数。
+drop function if exists public.vote_entry(bigint, uuid, int);
 create or replace function public.vote_entry(p_entry bigint, p_visitor uuid, p_value int)
-returns table (up int, down int)
+returns table (up int)
 language plpgsql security definer set search_path = '' as $$
 declare v_ip text := private.caller();
 begin
-  if p_value not in (-1, 0, 1) or p_visitor is null then
+  if p_value not in (0, 1) or p_visitor is null then
     raise exception '参数不对' using errcode = 'P0001';
   end if;
   -- 锁住这一句，同时点的人排队，数目不会算错。
@@ -116,22 +142,19 @@ begin
 
   if p_value = 0 then
     delete from public.votes v where v.entry_id = p_entry and v.visitor = p_visitor;
-  else
+  elsif not exists (select 1 from public.votes v where v.entry_id = p_entry and v.visitor = p_visitor) then
     -- 换浏览器重复点：同一个网络对同一句最多算 3 个人，每小时最多点 120 次。
-    if not exists (select 1 from public.votes v where v.entry_id = p_entry and v.visitor = p_visitor) and (
-      (select count(*) from public.votes v where v.entry_id = p_entry and v.ip_hash = v_ip) >= 3
+    if (select count(*) from public.votes v where v.entry_id = p_entry and v.ip_hash = v_ip) >= 3
       or (select count(*) from public.votes v where v.ip_hash = v_ip and v.created_at > now() - interval '1 hour') >= 120
-    ) then
-      raise exception '这个网络下赞和踩的次数太多了，过一会儿再试' using errcode = 'P0001';
+    then
+      raise exception '这个网络下刷牙的次数太多了，过一会儿再试' using errcode = 'P0001';
     end if;
-    insert into public.votes (entry_id, visitor, value, ip_hash) values (p_entry, p_visitor, p_value, v_ip)
-      on conflict (entry_id, visitor) do update set value = excluded.value;
+    insert into public.votes (entry_id, visitor, ip_hash) values (p_entry, p_visitor, v_ip) on conflict do nothing;
   end if;
 
-  return query update public.entries e set
-      up   = (select count(*) from public.votes v where v.entry_id = p_entry and v.value = 1),
-      down = (select count(*) from public.votes v where v.entry_id = p_entry and v.value = -1)
-    where e.id = p_entry returning e.up, e.down;
+  return query update public.entries e
+    set up = (select count(*) from public.votes v where v.entry_id = p_entry)
+    where e.id = p_entry returning e.up;
 end $$;
 
 -- 多少人、多少条。人数只算写过句子的，同一个浏览器写几条都算一个人；条数是列表里的总数。

@@ -1,6 +1,6 @@
 {
   "repo": "yixuanG/Humanizer-Plus",
   "api": { "url": "https://wtatnnqtzjfongjczsbk.supabase.co", "key": "sb_publishable_0opaBflcIJIgp1Xj4E08ZA_KBPqreLY" },
-  "rule": { "min_net": 3, "ratio": 2, "min_hours": 48 },
+  "rule": { "min_up": 3, "min_hours": 48 },
   "digest_chars": 3500
 }

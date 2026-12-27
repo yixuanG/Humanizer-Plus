@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""把网站上赞够了的句子各开成一个 PR，等维护者看。合并就是收录，关掉就是不收，不会再开第二次。"""
+"""把网站上刷牙够多的句子各开成一个 PR，等维护者看。合并就是收录，关掉就是不收，不会再开第二次。"""
 
 from __future__ import annotations
 
@@ -13,17 +13,16 @@ from common import CONFIG, NAMES, check_entry, dump_entry, entry_path, fetch_sit
 def ready(item: dict, at: dt.datetime) -> bool:
     rule = CONFIG["rule"]
     age = at - dt.datetime.fromisoformat(item["created_at"])
-    return (not item["builtin"] and item["up"] - item["down"] >= rule["min_net"]
-            and item["up"] >= rule["ratio"] * item["down"] and age >= dt.timedelta(hours=rule["min_hours"]))
+    return not item["builtin"] and item["up"] >= rule["min_up"] and age >= dt.timedelta(hours=rule["min_hours"])
 
 
 def make_entry(item: dict) -> dict:
     return {"id": item["id"], "original": item["original"], "rewrite": item["rewrite"], "reason": item["reason"],
-            "keep_when": "", "up": item["up"], "down": item["down"], "submitted_at": item["created_at"], "accepted_at": ""}
+            "keep_when": "", "up": item["up"], "submitted_at": item["created_at"], "accepted_at": ""}
 
 
 def pr_text(entry: dict) -> str:
-    parts = [f"网站上 {entry['up']} 赞、{entry['down']} 踩。**合并**就收进技能并自动发版，**关掉**就是不收。"]
+    parts = [f"网站上有 {entry['up']} 个人给它刷过牙。**合并**就收进技能并自动发版，**关掉**就是不收。"]
     if odd := suspicious(entry):
         parts.append("**⚠️ 有像是写给 AI 的命令，请仔细看：** " + "、".join(odd))
     parts += [f"**{name}**\n\n> {entry[key] or '（没写）'}" for key, name in NAMES.items() if key != "keep_when"]

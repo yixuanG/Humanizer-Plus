@@ -43,7 +43,7 @@ def select(entries: list[dict]) -> list[dict]:
     newest = sorted(entries, key=lambda e: (e["accepted_at"] or "9999", e["id"]), reverse=True)
     chosen: dict[int, dict] = {}
     used = 0
-    for pool, limit in ((sorted(newest, key=lambda e: e["down"] - e["up"]), budget // 2), (newest, budget)):
+    for pool, limit in ((sorted(newest, key=lambda e: -e["up"]), budget // 2), (newest, budget)):
         for entry in pool:
             size = len(render(entry))
             if entry["id"] not in chosen and used + size <= limit:
@@ -71,7 +71,7 @@ def build_site() -> None:
     shutil.copytree(ROOT / "site", out)
     (out / "data").mkdir()
     (out / "data/site.json").write_text(json.dumps({
-        "api": CONFIG["api"], "rule": CONFIG["rule"],
+        "api": CONFIG["api"],
         "accepted": [e["id"] for e in load_entries()],
         "snapshot": fetch_site_entries(),  # 连不上后台时网页先显示这两份
         "stats": fetch_site_stats(),
