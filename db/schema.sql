@@ -33,6 +33,8 @@ create index if not exists posts_ip on private.posts (ip_hash, created_at);
 
 alter table public.entries enable row level security;
 alter table public.votes enable row level security;
+alter table private.salt enable row level security;
+alter table private.posts enable row level security;
 revoke all on public.entries, public.votes from anon, authenticated;
 revoke all on schema private from public, anon, authenticated;
 grant select on public.entries to anon;
