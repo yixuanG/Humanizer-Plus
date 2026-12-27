@@ -1,0 +1,14 @@
+Humanizer-Plus（全面清除AI味）
+
+本项目基于 humanizer-zh-pro 1.5.8（Copyright (c) 2026 杰平 Agent 工作室）
+改编。保留了上游的四个 Python 工具与 references/detector-calibration.md，
+重新编写了中文指令和用例，增加日常对话、职场表达及事实核查指引。
+上游 MIT 版权与许可全文见 LICENSE。
+
+编辑思路参考了以下公开讨论和中文写作实践。示例为本项目另写或由贡献者提供。
+- Wikipedia, Signs of AI writing
+  https://en.wikipedia.org/wiki/Wikipedia:Signs_of_AI_writing
+- 小雪，运营研究社《中文 AI 味清单词库（内含30种常见情况）》
+  https://articles.zsxq.com/id_0mcvwb6rkw7l.html
+
+本项目独立维护，未包含上述文章的截图或课程附件。

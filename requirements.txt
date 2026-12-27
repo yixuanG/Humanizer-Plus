@@ -1,0 +1,2 @@
+# Optional, for reading DOCX with verify_fact_preservation.py
+python-docx>=1.0.0
