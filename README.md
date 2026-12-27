@@ -31,27 +31,20 @@
 
 ## 一起改
 
-在[共创网站](https://yixuang.github.io/Humanizer-Plus/)上投稿和投票。读到一句有 AI 味的话，写下原句，再写自然的说法，或者说说为什么别扭。
+打开[网站](https://yixuang.github.io/Humanizer-Plus/)，写下有 AI 味的原句，再写自然的说法，或者说说为什么别扭。不用注册，看到别人写的可以点赞或踩。
 
-| 步骤 | 谁来做 | 条件 |
-| --- | --- | --- |
-| 投稿 | 任何人（要有 GitHub 账号） | 原句、场合必填；改法和理由至少写一项 |
-| 投票 | 任何人 | 赞成比反对多 3 票，且不少于反对的 2 倍；公示满 48 小时；有 3 人反对就先讨论 |
-| 审核 | 维护者 | 机器人开 PR，维护者合并 |
-| 发版 | 自动 | 合并后进案例库，写进 [references/community.md](references/community.md)（有篇幅上限，优先放新近的和票数高的），发新版，更新网站 |
-
-计票细则、审核标准和维护方法见 [CONTRIBUTING.md](CONTRIBUTING.md)。
+赞比踩多 3 个、放满 48 小时的句子，由维护者看过后写进 [references/community.md](references/community.md)，并自动发新版。维护方法见 [CONTRIBUTING.md](CONTRIBUTING.md)。
 
 ## 安装和更新
 
-技能会随投稿更新，用命令行装最省事：
+技能会不断收进新句子，用命令行装最省事：
 
 ```sh
 npx skills add yixuanG/Humanizer-Plus -g      # 安装
 npx skills update humanizer-plus -g           # 更新
 ```
 
-不用命令行，就[下载最新的 zip](https://github.com/yixuanG/Humanizer-Plus/releases/latest/download/humanizer-plus.zip)，解压后放进工具的 skills 目录，更新时重新下载覆盖。命令行安装会把整个仓库拷过去，多出 `site/`、`community/` 等目录，不影响使用；zip 里只有技能本身。
+不用命令行，就[下载最新的 zip](https://github.com/yixuanG/Humanizer-Plus/releases/latest/download/humanizer-plus.zip)，解压后放进工具的 skills 目录，更新时重新下载覆盖。命令行安装会把整个仓库拷过去，多出 `site/`、`db/` 等目录，不影响使用；zip 里只有技能本身。
 
 ### 从源码复制
 

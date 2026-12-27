@@ -7,9 +7,16 @@ permissions:
   contents: read
 
 jobs:
-  check:
+  python:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - run: python3 tools/validate.py
       - run: python3 -m unittest discover -s tests -v
+
+  database:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - run: npm install --no-save --ignore-scripts @electric-sql/pglite@0.6.4
+      - run: node tests/test_db.mjs

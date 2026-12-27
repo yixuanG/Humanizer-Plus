@@ -3,125 +3,49 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>全面清除AI味：网友一起改</title>
-  <meta name="description" content="读到一句有 AI 味的话，写下来，说说怎么改。网友投票，够票的收进 Humanizer-Plus 技能。">
-  <meta name="color-scheme" content="light dark">
-  <meta name="theme-color" content="#e9f1ec" media="(prefers-color-scheme: light)">
-  <meta name="theme-color" content="#14201b" media="(prefers-color-scheme: dark)">
-  <meta property="og:title" content="这句话要不要改？">
-  <meta property="og:description" content="读到一句有 AI 味的话，写下来，说说怎么改。网友投票，够票的收进技能。">
-  <meta property="og:url" content="https://yixuang.github.io/Humanizer-Plus/">
-  <meta property="og:type" content="website">
-  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <title>AI 味句子收集</title>
+  <meta name="description" content="读到一句有 AI 味的话，写下来，说说怎么改。赞多的会收进去 AI 味技能。">
+  <meta property="og:title" content="AI 味句子收集">
+  <meta property="og:description" content="读到一句有 AI 味的话，写下来，说说怎么改。">
+  <link rel="icon" href="data:,">
   <link rel="stylesheet" href="style.css">
   <script src="app.js" type="module"></script>
 </head>
 <body>
-<a class="skip" href="#main">跳到正文</a>
-<header class="top">
-  <a class="brand" href="./">全面清除AI味</a>
-  <nav aria-label="主导航">
-    <a href="#main">投票</a>
-    <a href="#submit">投稿</a>
-    <a href="#library">已收录</a>
-    <a href="#install">安装</a>
-  </nav>
-</header>
+<main>
+  <header>
+    <h1>AI 味句子收集</h1>
+    <p>读到一句有 AI 味的话，就写在这里。赞多的会收进<a href="#install">去 AI 味技能</a>。</p>
+  </header>
 
-<main id="main">
-  <section class="hero" aria-labelledby="hero-title">
-    <h1 id="hero-title">这句话要不要改？</h1>
-    <div id="featured" aria-live="polite"><p class="loading">正在取最新的句子……</p></div>
-    <noscript><p>这个页面要开 JavaScript 才能显示句子。也可以直接去 <a href="https://github.com/yixuanG/Humanizer-Plus/issues">GitHub</a> 看。</p></noscript>
-  </section>
+  <form id="form" class="row" novalidate>
+    <label class="c1">原句
+      <textarea name="original" rows="3" maxlength="200" placeholder="有 AI 味的那一句"></textarea></label>
+    <label class="c2">更自然的写法
+      <textarea name="rewrite" rows="3" maxlength="200" placeholder="你会怎么说"></textarea></label>
+    <label class="c3">为什么别扭
+      <textarea name="reason" rows="3" maxlength="200" placeholder="这项和写法，填一个就行"></textarea></label>
+    <div class="send"><p id="message" role="status"></p><button id="send" type="submit" disabled>发布</button></div>
+  </form>
 
-  <section id="waiting" aria-labelledby="waiting-title" hidden>
-    <div class="section-head">
-      <h2 id="waiting-title">其他等票的句子</h2>
+  <div class="bar">
+    <div role="group" aria-label="排序">
+      <button type="button" data-sort="hot" aria-pressed="true">最赞</button>
+      <button type="button" data-sort="new" aria-pressed="false">最新</button>
     </div>
-    <ul id="waiting-list" class="rows"></ul>
-  </section>
+    <span id="count"></span>
+  </div>
+  <ul id="list"><li class="empty">正在加载……</li></ul>
 
-  <section id="submit" aria-labelledby="submit-title">
-    <div class="section-head">
-      <h2 id="submit-title">我也发现了一句</h2>
-      <p class="note">在这里写好，最后去 GitHub 提交，需要一个 GitHub 账号。草稿只存在你的浏览器里。</p>
-    </div>
-    <div class="compose">
-      <form id="form" novalidate>
-        <div class="field">
-          <label for="f-original">原句</label>
-          <textarea id="f-original" name="original" rows="2" required placeholder="只放那一句，别整段搬"></textarea>
-          <div id="similar" class="similar" aria-live="polite"></div>
-        </div>
-        <div class="field">
-          <label for="f-context">出现在什么场合</label>
-          <input id="f-context" name="context" required placeholder="比如：公众号文章的开头">
-          <div class="chips" id="chips" role="group" aria-label="常见场合"></div>
-        </div>
-        <fieldset>
-          <legend>怎么改，或者为什么别扭 <span class="note">至少写一项</span></legend>
-          <div class="field">
-            <label for="f-rewrite">更自然的写法</label>
-            <textarea id="f-rewrite" name="rewrite" rows="2" placeholder="换成你自己会怎么说"></textarea>
-          </div>
-          <div class="field">
-            <label for="f-reason">别扭在哪</label>
-            <textarea id="f-reason" name="reason" rows="2" placeholder="读到哪里卡住了"></textarea>
-          </div>
-        </fieldset>
-        <details>
-          <summary>再补两项（选填）</summary>
-          <div class="field">
-            <label for="f-keep">什么情况下可以保留</label>
-            <input id="f-keep" name="keep_when" placeholder="比如：引用别人原话的时候">
-          </div>
-          <div class="field">
-            <label for="f-pattern">像哪一类毛病</label>
-            <select id="f-pattern" name="pattern"><option value="">拿不准</option></select>
-          </div>
-        </details>
-        <p id="form-error" class="error" role="alert"></p>
-        <button class="primary" type="submit" id="send" disabled>去 GitHub 提交</button>
-      </form>
-      <div class="preview" aria-hidden="true"><div id="preview"></div></div>
-    </div>
-  </section>
-
-  <section id="library" aria-labelledby="library-title">
-    <div class="section-head">
-      <h2 id="library-title">已经收录的</h2>
-      <div class="filters" id="filters" hidden>
-        <input id="search" type="search" placeholder="搜原句、改法、场合" aria-label="搜索已收录的句子">
-        <select id="filter-pattern" aria-label="按毛病筛选"><option value="">所有毛病</option></select>
-      </div>
-    </div>
-    <ul id="library-list" class="rows"></ul>
-  </section>
-
-  <section id="how" aria-labelledby="how-title">
-    <h2 id="how-title">一句话怎么进技能</h2>
-    <ol class="steps" id="steps"></ol>
-  </section>
-
-  <section id="install" aria-labelledby="install-title">
-    <div class="section-head">
-      <h2 id="install-title">装到你的 AI 工具里</h2>
-      <p class="note">Claude Code、Codex 等支持 SKILL.md 的工具都能用。<span id="version"></span></p>
-    </div>
-    <dl class="install">
-      <div><dt>安装</dt><dd><code>npx skills add yixuanG/Humanizer-Plus -g</code><button type="button" data-copy>复制</button></dd></div>
-      <div><dt>更新</dt><dd><code>npx skills update humanizer-plus -g</code><button type="button" data-copy>复制</button></dd></div>
-      <div><dt>不用命令行</dt><dd><a id="zip" href="https://github.com/yixuanG/Humanizer-Plus/releases/latest/download/humanizer-plus.zip">下载 zip</a>，解压后把 <code>humanizer-plus</code> 文件夹放进工具的 skills 目录。更新时重新下载覆盖。</dd></div>
-    </dl>
-  </section>
+  <footer id="install">
+    <h2>去 AI 味技能</h2>
+    <p>装上以后，Claude Code、Codex 等工具改中文稿子时会参考这些句子。</p>
+    <p>安装：<code>npx skills add yixuanG/Humanizer-Plus -g</code></p>
+    <p>更新：<code>npx skills update humanizer-plus -g</code></p>
+    <p>不用命令行：<a href="https://github.com/yixuanG/Humanizer-Plus/releases/latest/download/humanizer-plus.zip">下载 zip</a>，解压到工具的 skills 目录。</p>
+    <p id="rule"></p>
+    <p>列表里最早的 14 句是技能自带的例子。发布的内容所有人可见，并以 MIT 许可证收录，请不要写隐私。</p>
+  </footer>
 </main>
-
-<footer>
-  <a href="https://github.com/yixuanG/Humanizer-Plus">源代码</a>
-  <a href="https://github.com/yixuanG/Humanizer-Plus/blob/main/CONTRIBUTING.md">投稿和审核规则</a>
-  <a href="https://github.com/yixuanG/Humanizer-Plus/releases">更新记录</a>
-  <span>MIT 许可</span>
-</footer>
 </body>
 </html>

@@ -1,5 +1,4 @@
-# 整个社区就靠这一个流程运转：发版 → 计票 → 更新网站。
-# 每次都从头重算，所以排队时被合并掉的运行不影响结果。
+# 发版 → 把赞够的句子开成 PR → 更新网站。每次都从头重算，排队时被合并掉的运行不影响结果。
 name: 刷新
 
 on:
@@ -7,8 +6,6 @@ on:
     - cron: "17 * * * *"
   push:
     branches: [main]
-  issues:
-    types: [opened, edited, reopened]
   workflow_dispatch:
 
 concurrency:
@@ -20,12 +17,9 @@ permissions: {}
 jobs:
   publish:
     name: 发版
-    # 投稿不会改动技能，跳过这步能更快回应投稿人。
-    if: github.event_name != 'issues'
     runs-on: ubuntu-latest
     permissions:
       contents: write
-      issues: write
     env:
       GH_TOKEN: ${{ github.token }}
     steps:
@@ -54,42 +48,41 @@ jobs:
           gh release create "v$VERSION" dist/humanizer-plus.zip --target "$(git rev-parse HEAD)" --title "v$VERSION" --notes-file dist/notes.md
         env:
           VERSION: ${{ steps.release.outputs.version }}
-      - run: python3 tools/release.py notify
 
-  tally:
-    name: 计票
+  collect:
+    name: 收集
     needs: publish
     if: ${{ !cancelled() }}
     runs-on: ubuntu-latest
     permissions:
       contents: write
-      issues: write
       pull-requests: write
-      statuses: write
     env:
       GH_TOKEN: ${{ github.token }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: main
-      - run: python3 tools/tally.py --out candidates.json
-      - run: python3 tools/build.py site --candidates candidates.json
-      - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
-        with:
-          path: _site
+      - run: python3 tools/collect.py
 
   deploy:
     name: 更新网站
-    needs: [publish, tally]
-    # 发版失败时不更新网站，免得宣布一条还没发出去的收录。
-    if: ${{ !cancelled() && needs.tally.result == 'success' && needs.publish.result != 'failure' }}
+    needs: publish
     runs-on: ubuntu-latest
     permissions:
+      contents: read
       pages: write
       id-token: write
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+      - run: python3 tools/build.py site
+      - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
+        with:
+          path: _site
       - id: deployment
         uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1

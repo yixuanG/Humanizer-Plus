@@ -1,34 +1,6 @@
 {
   "repo": "yixuanG/Humanizer-Plus",
-  "site": "https://yixuang.github.io/Humanizer-Plus/",
-  "rules": [
-    {
-      "version": 1,
-      "from": "2026-12-27T00:00:00Z",
-      "min_net": 3,
-      "ratio": 2,
-      "min_hours": 48,
-      "account_days": 7,
-      "dispute_down": 3,
-      "rewrite_min": 2
-    }
-  ],
-  "limits": {
-    "original": [4, 300],
-    "context": [2, 120],
-    "rewrite": [2, 300],
-    "reason": [4, 300],
-    "keep_when": [4, 200]
-  },
-  "digest": { "per_pattern": 5, "max_chars": 3500 },
-  "labels": {
-    "voting": "待投票",
-    "needs_info": "待补充",
-    "disputed": "有争议",
-    "dispute_answered": "争议已回应",
-    "eligible": "待审核",
-    "accepted": "已收录",
-    "rejected": "未收录",
-    "duplicate": "重复"
-  }
+  "api": { "url": "", "key": "" },
+  "rule": { "min_net": 3, "ratio": 2, "min_hours": 48 },
+  "digest_chars": 3500
 }
