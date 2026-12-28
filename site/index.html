@@ -28,7 +28,58 @@
     </section>
   </header>
 
-  <p class="slogan"><img src="slogan.svg" width="632" height="66" alt="我们一起，扫清99%的AI味"></p>
+  <p class="slogan">
+    <img src="slogan.svg" width="628" height="66" alt="共同营造清朗的AI对话空间">
+    <svg class="doge" viewBox="0 0 640 640" aria-hidden="true">
+    <defs>
+      <radialGradient id="doge-fur" cx=".35" cy=".19" r=".77">
+        <stop stop-color="#ffe17d"/><stop offset=".54" stop-color="#ffce12"/><stop offset="1" stop-color="#ffbf00"/>
+      </radialGradient>
+      <linearGradient id="doge-ear" x1=".5" x2=".49" y2="1">
+        <stop stop-color="#b96700"/><stop offset=".6" stop-color="#ec9b02"/><stop offset="1" stop-color="#ffc509"/>
+      </linearGradient>
+      <linearGradient id="doge-side" x2="0" y2="1">
+        <stop stop-color="#ffbf07"/><stop offset=".59" stop-color="#ffc206"/><stop offset="1" stop-color="#ffc206" stop-opacity="0"/>
+      </linearGradient>
+      <linearGradient id="doge-brow" x2="0" y2="1">
+        <stop stop-color="#fff199"/><stop offset="1" stop-color="#fffdf7"/>
+      </linearGradient>
+      <radialGradient id="doge-cheek" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="290" gradientTransform="translate(305 421) scale(.978 .696)">
+        <stop offset=".54" stop-color="#fff"/><stop offset=".75" stop-color="#fffefe"/><stop offset=".875" stop-color="#f8f5f2"/><stop offset=".98" stop-color="#e0d4c2"/><stop offset="1" stop-color="#d8cbb5"/>
+      </radialGradient>
+      <radialGradient id="doge-nose" cx=".21" cy=".18" r=".76">
+        <stop stop-color="#9d6d25"/><stop offset=".54" stop-color="#603705"/><stop offset="1" stop-color="#3d2400"/>
+      </radialGradient>
+      <linearGradient id="doge-white" x2="0" y2="1">
+        <stop stop-color="#d7d1c5"/><stop offset=".28" stop-color="#fff"/><stop offset=".72" stop-color="#fff"/><stop offset="1" stop-color="#e4e0db"/>
+      </linearGradient>
+      <clipPath id="doge-eyes">
+        <rect x="44" y="279" width="170" height="64" rx="32"/>
+        <rect x="287" y="279" width="200" height="64" rx="32"/>
+      </clipPath>
+    </defs>
+    <g stroke="none" stroke-linecap="round" stroke-linejoin="round">
+      <path fill="url(#doge-fur)" d="M56 277C56 218 96 190 133 169C130 127 136 60 149 55C154 53 198 94 231 133Q267 124 290 142Q335 120 400 139C450 89 509 43 535 45C557 47 562 145 561 220C600 286 610 403 570 484C523 578 427 628 303 625C147 626 36 563 38 439Q38 405 56 277Z"/>
+      <path fill="url(#doge-side)" d="M133 169Q127 90 149 55L231 133Q174 147 133 169M400 139C450 89 509 43 535 45Q563 54 561 220Q581 256 589 319H518Q494 192 400 139"/>
+      <path fill="url(#doge-ear)" d="M450 158Q506 82 520 87Q536 90 531 213Q495 174 450 158"/>
+      <path fill="url(#doge-brow)" d="M63 279C89 192 208 178 219 281ZM282 283C304 181 471 185 489 283Z"/>
+      <path fill="url(#doge-cheek)" d="M39 432C82 391 181 372 248 379C341 389 384 418 458 418C514 418 539 404 558 398Q575 391 594 397C585 462 563 503 528 540C475 596 403 626 303 625C154 626 33 565 39 432Z"/>
+      <path fill="none" stroke="#df940e" stroke-width="14" d="M56 277C56 218 96 190 133 169C130 127 136 60 149 55C154 53 198 94 231 133Q267 124 290 142Q335 120 400 139C450 89 509 43 535 45C557 47 562 145 561 220C600 286 610 403 570 484C523 578 427 628 303 625C147 626 36 563 38 439Q38 405 56 277ZM133 169Q174 147 231 133M290 142Q277 151 268 166"/>
+      <path fill="none" stroke="#4a2b00" stroke-width="19" d="M201 416C201 457 190 492 157 473"/>
+      <path fill="#4a2b00" d="M192 416H211C209 482 263 499 311 460C324 450 340 469 326 480C278 520 186 516 192 416Z"/>
+      <path fill="url(#doge-nose)" d="M162 383C158 370 179 370 203 371C241 372 259 374 255 391C251 408 219 427 199 427C178 425 170 409 162 383Z"/>
+      <g fill="#785929">
+        <rect x="30" y="266" width="198" height="90" rx="45"/>
+        <rect x="273" y="266" width="228" height="90" rx="45"/>
+      </g>
+      <g clip-path="url(#doge-eyes)" fill="#000">
+        <path fill="url(#doge-white)" d="M44 279H487V343H44Z"/>
+        <g class="pupil"><circle cx="179" cy="311" r="35"/></g>
+        <g class="pupil"><circle cx="452" cy="311" r="35"/></g>
+      </g>
+    </g>
+    </svg>
+  </p>
 
   <div class="bar">
     <h2 id="tally" hidden>已有 <b id="people"></b> 位真人用户贡献 <b id="sentences"></b> 条 AI 味字句</h2>
