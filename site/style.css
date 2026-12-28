@@ -30,13 +30,13 @@ header { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items:
 h1 img, .slogan img { display: block; height: auto; max-width: 100%; }
 
 /* 口号 */
-.slogan { --text: min(54%, 565px); position: relative; isolation: isolate; display: flex; align-items: center; justify-content: center; height: 148px; }
+.slogan { --text: min(54%, 600px); position: relative; isolation: isolate; display: flex; align-items: center; justify-content: center; height: 148px; }
 .slogan::before { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
   background: linear-gradient(#50463e18 1px, transparent 1px) center / 28px 28px,
               linear-gradient(90deg, #50463e18 1px, transparent 1px) center / 28px 28px;
   mask-image: radial-gradient(ellipse 53% 54% at center, #000 25%, #0009 65%, transparent); }
 .slogan img { width: var(--text); }
-.doge { flex: none; width: calc(var(--text) * .1); margin-left: calc(var(--text) * .017); }
+.doge { flex: none; width: calc(var(--text) * .086); margin-left: calc(var(--text) * .0145); }
 /* 打开网页时，doge 的眼珠往左瞟一次再回来 */
 @media (prefers-reduced-motion: no-preference) {
   .pupil { --left: -100px; animation: glance 1.5s .7s ease-in-out; }
@@ -53,10 +53,10 @@ h1 img, .slogan img { display: block; height: auto; max-width: 100%; }
     url("brush.svg")   no-repeat 99% 74% / 6.4%;
 }
 @media (max-width: 900px) {
-  .slogan { --text: 55%; height: 128px; }
+  .slogan { --text: 56%; height: 128px; }
 }
 @media (max-width: 680px) {
-  .slogan { --text: min(70%, 443px); height: 92px; }
+  .slogan { --text: min(71%, 450px); height: 92px; }
   .slogan::after { background: url("molar.svg") no-repeat left 26% / 10%, url("brush.svg") no-repeat right 73% / 11%; }
   .slogan::before { background-size: 18px 18px; opacity: .8; }
 }
@@ -233,7 +233,7 @@ footer a { color: inherit; margin-left: .35em; text-underline-offset: 3px; }
   footer { margin-block: 20px 26px; font-size: 12px; }
 }
 @media (max-width: 370px) {
-  .slogan { --text: 86%; }
+  .slogan { --text: 87%; }
   .slogan::after { display: none; }
   .install .tabs button { padding-inline: 6px; }
   .install .copy { min-width: 50px; padding-inline: 7px; }
