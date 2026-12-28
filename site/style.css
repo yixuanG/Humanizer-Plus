@@ -126,6 +126,8 @@ textarea[aria-invalid="true"] { border: 2px solid #b3261e; padding: 8px 11px; }
   font: 13px/1.5 var(--latin); font-variant-numeric: tabular-nums; color: #524d49;
 }
 .brush svg { display: block; flex: none; overflow: visible; color: #383532; }
+.brush[aria-pressed="false"] svg { opacity: .68; }
+.brush[aria-pressed="false"] .toothbrush { opacity: .75; }
 .brush .times::before { content: "刷牙"; }
 .brush .times:not(:empty)::before { margin-right: .32em; }
 .brush[aria-pressed="true"] { color: #bd5310; --enamel: #ffebda; }
